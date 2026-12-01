@@ -182,7 +182,7 @@ input:focus{border-color:var(--acc);background:#fff;box-shadow:0 0 0 4px rgba(24
 
 <script>
 /* ===== set this to the SAME web-app URL used in Admin.html (window.GAS_URL) ===== */
-var GAS_URL = 'https://script.google.com/macros/s/AKfycbyFpwm4HNl_wukPfTWjcaR7dFE6vxhlGoOicIIGYQ7UpW0kSAIXujZvkgm_FudqHs1U/exec';
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbw9h7vyzRqL5lYnV3pPYeajvwiUod7s7Xd-PMDY6ZWJZGbgFMi5odBVYKobA7GqqVc1zg/exec';
 /* ===== face check: true = a face MUST be detected (recommended). false = if the face library cannot load, allow selfie without face check ===== */
 var FACE_STRICT = true;
 var FACE_LIB = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js';
@@ -372,6 +372,421 @@ $('rt').onclick = function () { setLive(); startCam(); };
 $('retryCam').onclick = startCam; $('back1').onclick = reset; $('done').onclick = reset; $('done2').onclick = reset;
 document.addEventListener('visibilitychange', function () { if (document.hidden) stopCam(); else if (document.body.getAttribute('data-s') === 's2' && M && M.canMark && !$('live').hidden && !stream) startCam(); });
 window.addEventListener('pagehide', stopCam);
+</script>
+<script>
+/* ===== STAR RATING + FEEDBACK + GOOGLE REVIEW SUGGESTIONS - OPEN TO EVERYONE =====
+   Visible on every screen, directly under the "Welcome to ... Gym" heading. No attendance and no Member ID needed.
+   If the person has verified a Member ID, the feedback is saved with that Member ID + Name; otherwise as a Guest
+   (optional name / mobile). */
+(function () {
+  var Q = function (id) { return document.getElementById(id); };
+  var LBL = ['Tap a star to rate', 'Poor \uD83D\uDE1E', 'Fair \uD83D\uDE10', 'Good \uD83D\uDE42', 'Very Good \uD83D\uDE0A', 'Excellent \uD83E\uDD29'];
+  var RV = { rating: 0, sent: false, sending: false, sugg: null, url: '', mid: '' };
+  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>';
+
+  /* ---------- CSS ---------- */
+  var css = document.createElement('style');
+  css.textContent =
+    '.rv{margin:0 14px 14px;background:#fff;border-radius:22px;padding:18px 16px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:up .3s ease}' +
+    '.rv-q{font-size:17px;line-height:1.3;font-weight:800;margin:0 0 10px;color:var(--ink)}' +
+    '.rv-stars{display:flex;justify-content:center;gap:6px}' +
+    '.rv-star{border:0;background:none;padding:2px;cursor:pointer;line-height:0;transition:transform .15s}' +
+    '.rv-star svg{width:46px;height:46px;fill:#e5e7eb;stroke:#d1d5db;stroke-width:.6;stroke-linejoin:round;transition:fill .15s,stroke .15s,filter .15s}' +
+    '.rv-star.on svg,.rv-star.hv svg{fill:#fbbf24;stroke:#f59e0b;filter:drop-shadow(0 3px 6px rgba(249,115,22,.35))}' +
+    '.rv-star:hover{transform:scale(1.15)}.rv-star:active{transform:scale(.92)}' +
+    '.rv-star.pop svg{animation:rvpop .4s ease}' +
+    '@keyframes rvpop{0%{transform:scale(1) rotate(0)}40%{transform:scale(1.45) rotate(-12deg)}70%{transform:scale(.9) rotate(6deg)}100%{transform:scale(1) rotate(0)}}' +
+    '.rv-stars.lock .rv-star{pointer-events:none}' +
+    '.rv-lbl{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--mut);min-height:20px}' +
+    '.rv-fb,.rv-g{text-align:left;margin-top:14px;animation:up .3s ease}' +
+    '.rv-h{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin:0 0 8px}' +
+    '.rv textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font:500 15px/1.45 Inter,sans-serif;color:var(--ink);background:#f9fafb;resize:vertical;outline:none;min-height:96px;transition:.2s}' +
+    '.rv textarea:focus{border-color:var(--acc);background:#fff;box-shadow:0 0 0 4px rgba(249,115,22,.15)}' +
+    '.rv-msg{display:none;margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}' +
+    '.rv-msg.on{display:block}' +
+    '.rv-ok{margin-top:14px;background:#dcfce7;color:#166534;border-radius:14px;padding:14px;font-weight:700;font-size:15px;animation:up .3s ease}' +
+    '.rv-g{margin-top:10px}' +
+    '.rv-fb .rv-h,.rv-card .rv-h{margin:0 0 6px}' +
+    '.rv-card textarea{min-height:80px}' +
+    '.rv-g h4{margin:0 0 4px;font-size:17px;font-weight:800;text-align:center}' +
+    '.rv-sub{margin:0 0 14px;color:var(--mut);font-size:13px;text-align:center;line-height:1.45}' +
+    '.rv-card{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:12px}' +
+    '.rv-copy{border:0;background:var(--acc);color:#fff;font:800 13px Inter,sans-serif;letter-spacing:.3px;padding:10px 16px;border-radius:10px;cursor:pointer;flex:none;transition:transform .1s}' +
+    '.rv-copy:active{transform:scale(.95)}.rv-copy[disabled]{background:#16a34a;pointer-events:none}' +
+    '.rv-card .rv-copy{width:100%;margin-top:10px;padding:13px}' +
+    '.rv-sg{display:flex;gap:10px;align-items:center;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin-top:8px}' +
+    '.rv-sg p{flex:1;margin:0;font-size:14px;line-height:1.45;font-weight:500}' +
+    '.rv-sg.done{opacity:.6}' +
+    '.rv-skel{height:62px;border-radius:14px;margin-top:8px;background:linear-gradient(90deg,#f3f4f6,#e5e7eb,#f3f4f6);background-size:200% 100%;animation:rvsh 1.2s linear infinite}' +
+    '@keyframes rvsh{to{background-position:-200% 0}}' +
+    '.rv-copied{margin-top:12px;background:#dcfce7;color:#166534;font-weight:800;font-size:14px;padding:11px;border-radius:12px;text-align:center;animation:up .25s ease}' +
+    '.rv-copied.bad{background:#fef2f2;color:#b91c1c}' +
+    '.rv-open{display:block;margin-top:12px;text-align:center;font-weight:800;font-size:14px;color:var(--acc);text-decoration:none;padding:10px}' +
+    '.rv-none{color:var(--mut);font-size:13px;text-align:center;padding:10px 0}' +
+    '.rv-note{margin:2px 0 0;font-size:12px;font-weight:600;color:var(--mut)}' +
+    '.rv-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}' +
+    '.rv input{width:100%;height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:600 15px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);background:#f9fafb;outline:none;transition:.2s}' +
+    '.rv input:focus{border-color:var(--acc);background:#fff;box-shadow:0 0 0 4px rgba(249,115,22,.15)}' +
+    '@media(max-width:380px){.rv-star svg{width:40px;height:40px}.rv-stars{gap:2px}.rv-two{grid-template-columns:1fr}}';
+  document.head.appendChild(css);
+
+  /* ---------- HTML (placed directly under the heading / hero) ---------- */
+  var box = document.createElement('section');
+  box.className = 'rv'; box.id = 'rvBox'; box.hidden = true;
+  box.innerHTML =
+    '<h3 class="rv-q" id="rvQ">How was your experience at our gym?</h3>' +
+    '<div class="rv-stars" id="rvStars" role="radiogroup" aria-label="Rate your experience">' +
+    [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" class="rv-star" data-v="' + i + '" role="radio" aria-label="' + i + ' star' + (i > 1 ? 's' : '') + '">' + STAR + '</button>'; }).join('') +
+    '</div>' +
+    '<p class="rv-lbl" id="rvLbl">' + LBL[0] + '</p>' +
+    '<div class="rv-fb" id="rvFb" hidden>' +
+      '<div class="rv-h">Feedback / Complaint</div>' +
+      '<div id="rvGuest"><div class="rv-two"><input id="rvName" type="text" maxlength="60" placeholder="Your name (optional)" autocomplete="name"><input id="rvMob" type="tel" inputmode="numeric" maxlength="14" placeholder="Mobile (optional)" autocomplete="tel"></div></div>' +
+      '<textarea id="rvTxt" rows="4" maxlength="1000" placeholder="Share your experience or suggestions..."></textarea>' +
+      '<div class="rv-msg" id="rvErr"></div>' +
+      '<button type="button" class="btn" id="rvSend">SUBMIT FEEDBACK</button>' +
+    '</div>' +
+    '<div class="rv-ok" id="rvOk" hidden>\u2705 Thank you! Your feedback has been submitted.</div>' +
+    '<div class="rv-g" id="rvG" hidden>' +
+      '<div class="rv-card"><div class="rv-h">\u270D\uFE0F Write a Review</div>' +
+        '<textarea id="rvOwn" rows="4" maxlength="1000" placeholder="Write your own genuine review here..."></textarea>' +
+        '<button type="button" class="rv-copy" id="rvOwnCp">COPY</button></div>' +
+      '<div class="rv-h" style="margin-top:16px">\uD83D\uDCA1 Need ideas? Pick a suggestion</div>' +
+      '<div id="rvList"></div>' +
+      '<div class="rv-copied" id="rvCopied" hidden></div>' +
+      '<a class="rv-open" id="rvOpen" target="_blank" rel="noopener noreferrer" hidden>Open Google Review \u2197</a>' +
+    '</div>';
+  var hero = document.querySelector('.hero');
+  hero.parentNode.insertBefore(box, hero.nextSibling);
+
+  /* ---------- helpers ---------- */
+  function legacyCopy(t) {
+    try {
+      var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', '');
+      a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(a);
+      a.focus(); a.select(); a.setSelectionRange(0, t.length);
+      var ok = document.execCommand('copy'); document.body.removeChild(a); return !!ok;
+    } catch (e) { return false; }
+  }
+  function doCopy(t) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return legacyCopy(t); });
+    }
+    return Promise.resolve(legacyCopy(t));
+  }
+  var flashT = null;
+  function flash(t, bad) {
+    var e = Q('rvCopied'); e.textContent = (bad ? '' : '\u2713 ') + t; e.className = 'rv-copied' + (bad ? ' bad' : ''); e.hidden = false;
+    clearTimeout(flashT); flashT = setTimeout(function () { e.hidden = true; }, 3500);
+  }
+  function err(t) { var e = Q('rvErr'); e.textContent = t || ''; e.classList.toggle('on', !!t); }
+  function keep(ms) { clearTimeout(resetT); resetT = setTimeout(reset, ms); }   /* uses the page's own auto-reset */
+  function gymName() {
+    var b = document.querySelector('#gymH b'), n = b ? b.textContent.trim() : '';
+    Q('rvQ').textContent = 'How was your experience at ' + (n && n !== 'our Gym' ? n : 'our gym') + '?';
+  }
+
+  /* ---------- stars ---------- */
+  var stars = Array.prototype.slice.call(box.querySelectorAll('.rv-star'));
+  function paint(hover) {
+    var n = hover || RV.rating;
+    stars.forEach(function (b, i) { b.classList.toggle('on', !hover && i < RV.rating); b.classList.toggle('hv', !!hover && i < n); });
+    stars.forEach(function (b) { b.setAttribute('aria-checked', String(+b.dataset.v === RV.rating)); });
+  }
+  stars.forEach(function (b) {
+    b.onclick = function () { setRating(+b.dataset.v, b); };
+    b.onmouseenter = function () { if (!RV.sent) paint(+b.dataset.v); };
+  });
+  Q('rvStars').onmouseleave = function () { paint(0); };
+
+  /* who is rating? verified member -> Member ID; everyone else -> guest (optional name / mobile) */
+  function who(full) {
+    if (window.M) return { memberId: M.id };
+    if (!full) return {};
+    var mob = Q('rvMob').value.replace(/\D/g, ''); if (mob.length > 10) mob = mob.slice(-10);
+    return { name: Q('rvName').value.trim(), mobile: mob, mobBad: !!mob && mob.length !== 10 };
+  }
+  function setRating(v, btn) {
+    if (RV.sent) return;
+    keep(180000);                               /* member is busy - give 3 minutes before the page's auto-reset */
+    RV.rating = v; paint(0); err('');
+    if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+    Q('rvLbl').textContent = LBL[v];
+    var good = v >= 4;
+    Q('rvFb').hidden = good;
+    Q('rvG').hidden = !good;
+    if (good && !RV.sugg) loadSugg();
+  }
+
+  /* ---------- feedback ---------- */
+  function submit(auto) {
+    if (RV.sent || RV.sending || RV.rating < 1) return;
+    var t = Q('rvTxt').value.trim();
+    if (!auto && RV.rating <= 3 && t.length < 3) { err('Please tell us what went wrong so we can improve.'); return; }
+    var g = who(true);
+    if (g.mobBad) { if (!auto) { err('Please enter a valid 10-digit mobile number, or leave it empty.'); return; } g.mobile = ''; }
+    delete g.mobBad;
+    RV.sending = true; err('');
+    if (!auto) busy('rvSend', true, 'SENDING\u2026');
+    call('feedbackSubmit', Object.assign({ rating: RV.rating, text: t }, g)).then(function () {
+      RV.sending = false; RV.sent = true;
+      Q('rvFb').hidden = true; Q('rvOk').hidden = false; Q('rvStars').classList.add('lock');
+      keep(RV.rating >= 4 ? 120000 : 8000);
+    }).catch(function (e) {
+      RV.sending = false;
+      if (!auto) { busy('rvSend', false); err(e.message); }
+    });
+  }
+  Q('rvSend').onclick = function () { submit(false); };
+  box.addEventListener('input', function () { if (!RV.sent) keep(180000); });
+  /* 4-5 star members who copy a review without pressing Submit still get their rating saved */
+  function autoSave() { if (!RV.sent && !RV.sending && RV.rating >= 4) submit(true); }
+
+  /* ---------- Google review section ---------- */
+  function validUrl(u) { return /^https:\/\//i.test(u || ''); }
+  function openReview() {
+    if (!validUrl(RV.url)) { flash('Copied! The review link is not set yet - please ask the front desk.', true); return; }
+    var w = null; try { w = window.open(RV.url, '_blank'); } catch (e) {}
+    if (w) { try { w.opener = null; } catch (e) {} }
+  }
+  function loadSugg() {
+    var L = Q('rvList'); L.innerHTML = '<div class="rv-skel"></div><div class="rv-skel"></div><div class="rv-skel"></div>';
+    call('reviewFetch', Object.assign({ rating: RV.rating }, who(false))).then(function (d) {
+      RV.sugg = d.items || []; RV.url = d.url || '';
+      var o = Q('rvOpen'); if (validUrl(RV.url)) { o.href = RV.url; o.hidden = false; } else o.hidden = true;
+      drawSugg();
+    }).catch(function (e) {
+      RV.sugg = null; L.innerHTML = '';
+      var p = document.createElement('div'); p.className = 'rv-none'; p.textContent = e.message || 'Could not load suggestions.';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rv-copy'; b.style.marginTop = '8px'; b.textContent = 'TRY AGAIN'; b.onclick = loadSugg;
+      L.appendChild(p); L.appendChild(b);
+    });
+  }
+  function drawSugg() {
+    var L = Q('rvList'); L.innerHTML = '';
+    if (!RV.sugg.length) { var n = document.createElement('div'); n.className = 'rv-none'; n.textContent = 'No ideas are available right now - please write your own review above.'; L.appendChild(n); return; }
+    RV.sugg.forEach(function (s) {
+      var row = document.createElement('div'); row.className = 'rv-sg';
+      var p = document.createElement('p'); p.textContent = s.text;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rv-copy'; b.textContent = 'COPY';
+      b.onclick = function () {
+        if (b.disabled) return;
+        doCopy(s.text).then(function (ok) {
+          if (!ok) { flash('Could not copy. Please select the text and copy it manually.', true); return; }
+          b.textContent = 'COPIED \u2713'; b.disabled = true; row.classList.add('done');
+          flash('Copied Successfully'); openReview(); keep(120000);
+          call('reviewCopied', Object.assign({ id: s.id }, who(false))).catch(function () {});     /* marked USED on the server only now */
+          autoSave();
+        });
+      };
+      row.appendChild(p); row.appendChild(b); L.appendChild(row);
+    });
+  }
+  Q('rvOwnCp').onclick = function () {
+    var t = Q('rvOwn').value.trim();
+    if (!t) { flash('Please write your review first.', true); return; }
+    doCopy(t).then(function (ok) {
+      if (!ok) { flash('Could not copy. Please select the text and copy it manually.', true); return; }
+      flash('Copied Successfully'); openReview(); keep(120000); autoSave();
+    });
+  };
+
+  /* ---------- show / hide with the page's own screens (existing show() is wrapped, not edited) ---------- */
+  function resetBox() {
+    RV = { rating: 0, sent: false, sending: false, sugg: null, url: '', mid: RV.mid };
+    paint(0); Q('rvStars').classList.remove('lock'); Q('rvLbl').textContent = LBL[0];
+    Q('rvFb').hidden = true; Q('rvOk').hidden = true; Q('rvG').hidden = true; Q('rvCopied').hidden = true; Q('rvOpen').hidden = true;
+    Q('rvTxt').value = ''; Q('rvOwn').value = ''; Q('rvName').value = ''; Q('rvMob').value = ''; Q('rvList').innerHTML = ''; err(''); busy('rvSend', false);
+  }
+  function vis(id) {
+    if (id === 's1') { resetBox(); RV.mid = ''; }                                              /* fresh start for the next person */
+    else if (window.M && M.id !== RV.mid) { if (!RV.sent) resetBox(); RV.mid = M.id; }        /* Member ID just verified */
+    box.hidden = false; gymName(); syncGuest();
+    if (id === 's3') setTimeout(function () { if (!RV.rating && !RV.sent) keep(45000); }, 0);
+  }
+  var _show = show;
+  show = function (id) { _show(id); try { vis(id); } catch (e) {} };
+  /* visible for EVERYONE from the very first screen - no attendance and no Member ID needed */
+  box.hidden = false; gymName(); syncGuest();
+  try { new MutationObserver(gymName).observe(Q('gymH'), { childList: true, subtree: true, characterData: true }); } catch (e) {}
+})();
+</script>
+<script>
+/* ===== HEADER SOCIAL ICONS + ENQUIRY / APPLY / ATTENDANCE BUTTONS (added - nothing existing is changed) =====
+   Paste this whole block just ABOVE the last two lines of Attendance.html (the closing body tag and the closing html tag),
+   i.e. after the existing rating / feedback script. */
+(function () {
+  var Q = function (id) { return document.getElementById(id); };
+
+  /* ---------- icons ---------- */
+  var ICON = {
+    ig: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.3" cy="6.7" r="1.2" fill="#fff"/></svg>',
+    fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.9c0-.9.3-1.5 1.6-1.5h1.7V3.5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.3H7.7V13h2.7v8h3.1z"/></svg>',
+    map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+    tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>'
+  };
+  var BG = { ig: 'radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)', fb: '#1877f2', map: '#ea4335', tel: '#0a84ff', wa: '#25d366' };
+  var TTL = { ig: 'Instagram', fb: 'Facebook', map: 'Google Maps', tel: 'Call us', wa: 'WhatsApp' };
+  var QI = {
+    enq: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+    app: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/></svg>',
+    att: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 11l2 2 4-4"/></svg>'
+  };
+
+  /* ---------- CSS ---------- */
+  var css = document.createElement('style');
+  css.textContent =
+    '.soc{display:flex;justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap}' +
+    '.soc a{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.35);transition:transform .15s}' +
+    '.soc a:hover{transform:translateY(-2px)}.soc a:active{transform:scale(.92)}' +
+    '.soc svg{width:23px;height:23px;display:block}' +
+    'body:not([data-s="s1"]) .soc{display:none}' +
+    '.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}' +
+    '.qa button{border:0;border-radius:14px;padding:11px 4px 10px;font:800 12px Inter,sans-serif;letter-spacing:.4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;background:#ffedd5;color:#c2410c;transition:transform .1s}' +
+    '.qa button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}' +
+    '.qa button.pri{background:var(--acc);color:#fff}.qa button:active{transform:scale(.96)}' +
+    '.qo{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:qfade .2s ease}' +
+    '.qm{width:100%;max-width:460px;max-height:92dvh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .3s ease}' +
+    '.qm h3{margin:0 0 6px;font-size:19px;font-weight:800}' +
+    '.qx{float:right;border:0;background:#f3f4f6;width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;color:var(--mut)}' +
+    '.qm label{display:block;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 5px}' +
+    '.qm input,.qm select,.qm textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:0 12px;height:46px;font:600 15px Inter,sans-serif;color:var(--ink);background:#f9fafb;outline:none;text-transform:none;letter-spacing:0;transition:.2s}' +
+    '.qm textarea{height:auto;min-height:84px;padding:10px 12px;resize:vertical;font-weight:500}' +
+    '.qm input:focus,.qm select:focus,.qm textarea:focus{border-color:var(--acc);background:#fff;box-shadow:0 0 0 4px rgba(249,115,22,.15)}' +
+    '.qm .btn{margin-top:16px}' +
+    '.qph{display:flex;align-items:center;gap:12px}' +
+    '.qph .pv{width:64px;height:64px;border-radius:50%;background:#f3f4f6;border:2px dashed #d1d5db;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:26px;flex:none}' +
+    '.qph .pv img{width:100%;height:100%;object-fit:cover}' +
+    '.qph button{border:0;background:#ffedd5;color:#c2410c;font:800 13px Inter,sans-serif;padding:10px 14px;border-radius:10px;cursor:pointer}' +
+    '.qok{text-align:center;padding:14px 6px 6px}.qok .t{font-size:46px;line-height:1}.qok b{display:block;font-size:18px;margin:8px 0 4px}.qok p{margin:0 0 4px;color:var(--mut);font-size:14px}' +
+    '@keyframes qfade{from{opacity:0}to{opacity:1}}';
+  document.head.appendChild(css);
+
+  /* ---------- 1) social icons directly under "Welcome to ..." ---------- */
+  var soc = document.createElement('div'); soc.className = 'soc'; soc.id = 'soc'; soc.hidden = true;
+  Q('gymH').insertAdjacentElement('afterend', soc);
+  function okUrl(u) { return /^https:\/\//i.test(u || ''); }
+  function okNum(x) { return /^\d{10,15}$/.test(x || ''); }
+  function drawSoc(s) {
+    s = s || {}; soc.innerHTML = '';
+    var L = [];
+    if (okUrl(s.ig)) L.push(['ig', s.ig]);
+    if (okUrl(s.fb)) L.push(['fb', s.fb]);
+    if (okUrl(s.map)) L.push(['map', s.map]);
+    if (okNum(s.tel)) L.push(['tel', 'tel:+' + s.tel]);
+    if (okNum(s.wa)) L.push(['wa', 'https://wa.me/' + s.wa]);
+    L.forEach(function (x) {
+      var a = document.createElement('a'); a.href = x[1]; a.title = TTL[x[0]]; a.setAttribute('aria-label', TTL[x[0]]);
+      a.style.background = BG[x[0]]; a.innerHTML = ICON[x[0]];
+      if (x[0] !== 'tel') { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      soc.appendChild(a);
+    });
+    soc.hidden = !L.length;            /* nothing configured -> no icons and no blank space */
+  }
+  try { var ci = JSON.parse(localStorage.getItem('gs_info') || 'null'); if (ci) drawSoc(ci.social); } catch (e) {}
+  var _applyInfo = window.applyInfo;
+  window.applyInfo = function (d) { if (typeof _applyInfo === 'function') _applyInfo(d); try { drawSoc(d && d.social); } catch (e) {} };
+
+  /* ---------- 2) three quick buttons directly under "Tap a star to rate" ---------- */
+  var qa = document.createElement('div'); qa.className = 'qa'; qa.id = 'qa';
+  qa.innerHTML =
+    '<button type="button" id="qaEnq">' + QI.enq + 'ENQUIRY</button>' +
+    '<button type="button" id="qaApp">' + QI.app + 'APPLY</button>' +
+    '<button type="button" id="qaAtt" class="pri">' + QI.att + 'ATTENDANCE</button>';
+  Q('rvLbl').insertAdjacentElement('afterend', qa);
+
+  /* ATTENDANCE: smooth scroll to the existing Member ID section (attendance itself is untouched) */
+  Q('qaAtt').onclick = function () {
+    var sh = document.querySelector('.sheet'); if (sh) sh.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  /* ---------- popup helpers ---------- */
+  var ov = null;
+  function closeQ() { if (ov) { ov.remove(); ov = null; document.body.style.overflow = ''; } }
+  function openQ(html) {
+    closeQ();
+    ov = document.createElement('div'); ov.className = 'qo';
+    ov.innerHTML = '<div class="qm" role="dialog" aria-modal="true"><button type="button" class="qx" id="qClose" aria-label="Close">&times;</button>' + html + '</div>';
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeQ(); });
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    Q('qClose').onclick = closeQ;
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeQ(); });
+  function done(title, text) {
+    ov.querySelector('.qm').innerHTML = '<div class="qok"><div class="t">&#9989;</div><b>' + title + '</b><p>' + text + '</p></div><button type="button" class="btn" id="qDone">CLOSE</button>';
+    Q('qDone').onclick = closeQ;
+  }
+  function mob10(v) { var m = String(v || '').replace(/\D/g, ''); return m.length > 10 ? m.slice(-10) : m; }
+  var MSG = '<div class="msg bad" id="qErr"></div>';
+
+  /* ENQUIRY: saved in Feedback / Complaint list as "[Enquiry]" */
+  Q('qaEnq').onclick = function () {
+    openQ('<h3>Enquiry</h3>' +
+      '<label for="qeName">Your Name *</label><input id="qeName" type="text" maxlength="60" autocomplete="name" placeholder="Your name">' +
+      '<label for="qeMob">Mobile Number *</label><input id="qeMob" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="10-digit mobile number">' +
+      '<label for="qeMsg">Your Enquiry *</label><textarea id="qeMsg" maxlength="1000" placeholder="Write your question or enquiry..."></textarea>' +
+      MSG + '<button type="button" class="btn" id="qeSend">SEND ENQUIRY</button>');
+    Q('qeSend').onclick = function () {
+      var name = Q('qeName').value.trim(), mob = mob10(Q('qeMob').value), msg = Q('qeMsg').value.trim();
+      if (name.length < 2) { msgq('Please enter your name.'); return; }
+      if (mob.length !== 10) { msgq('Please enter a valid 10-digit mobile number.'); return; }
+      if (msg.length < 3) { msgq('Please write your enquiry.'); return; }
+      msgq(''); busy('qeSend', true, 'SENDING\u2026');
+      call('enquirySubmit', { name: name, mobile: mob, message: msg }).then(function () {
+        done('Thank you!', 'Your enquiry has been submitted. Our team will contact you soon.');
+      }).catch(function (e) { busy('qeSend', false); msgq(e.message); });
+    };
+  };
+  function msgq(t) { var e = Q('qErr'); if (e) { e.textContent = t || ''; e.classList.toggle('on', !!t); } }
+
+  /* APPLY: becomes a lead in Admin > Leads (Admin can convert it to a member) */
+  var photo = '';
+  Q('qaApp').onclick = function () {
+    photo = '';
+    openQ('<h3>Apply</h3>' +
+      '<label>Profile Photo (optional)</label><div class="qph"><div class="pv" id="qaPv">&#128247;</div><button type="button" id="qaPick">Add Photo</button><input type="file" id="qaFile" accept="image/*" hidden></div>' +
+      '<label for="qaName">Full Name *</label><input id="qaName" type="text" maxlength="60" autocomplete="name" placeholder="Your full name">' +
+      '<label for="qaMob">Mobile Number *</label><input id="qaMob" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="10-digit mobile number">' +
+      '<label for="qaMail">Email</label><input id="qaMail" type="email" maxlength="80" autocomplete="email" placeholder="you@example.com">' +
+      '<label for="qaGen">Gender</label><select id="qaGen"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>' +
+      '<label for="qaRem">Remark / Details</label><textarea id="qaRem" maxlength="500" placeholder="Goal, preferred timing, anything you want us to know..."></textarea>' +
+      MSG + '<button type="button" class="btn" id="qaSend">SUBMIT APPLICATION</button>');
+    Q('qaPick').onclick = function () { Q('qaFile').click(); };
+    Q('qaFile').onchange = function () { pick(this); };
+    Q('qaSend').onclick = sendApply;
+  };
+  function pick(inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function (e) {
+      var im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, 240 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        var u = c.toDataURL('image/jpeg', 0.72);
+        if (u.length > 44000) u = c.toDataURL('image/jpeg', 0.5);
+        if (u.length > 44000) { msgq('This photo is too large - please choose another one.'); return; }
+        photo = u; msgq(''); var pv = Q('qaPv'); pv.innerHTML = ''; var i = new Image(); i.src = u; i.alt = 'Your photo'; pv.appendChild(i);
+      };
+      im.onerror = function () { msgq('Could not read this photo. Please choose another one.'); };
+      im.src = e.target.result;
+    };
+    r.readAsDataURL(f);
+  }
+  function sendApply() {
+    var name = Q('qaName').value.trim(), mob = mob10(Q('qaMob').value), mail = Q('qaMail').value.trim();
+    if (name.length < 2) { msgq('Please enter your full name.'); return; }
+    if (mob.length !== 10) { msgq('Please enter a valid 10-digit mobile number.'); return; }
+    if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msgq('Please enter a valid email address, or leave it empty.'); return; }
+    msgq(''); busy('qaSend', true, 'SUBMITTING\u2026');
+    call('applySubmit', { name: name, mobile: mob, email: mail, gender: Q('qaGen').value, remark: Q('qaRem').value.trim(), photo: photo }).then(function (d) {
+      if (d && d.repeat) done('We have your request', 'Our team already has your details and will contact you soon.');
+      else done('Application submitted!', 'Thank you for applying. Our team will contact you soon.');
+    }).catch(function (e) { busy('qaSend', false); msgq(e.message); });
+  }
+})();
 </script>
 </body>
 </html>
