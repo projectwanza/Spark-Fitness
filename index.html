@@ -2452,5 +2452,106 @@ window.call=async function(a,p,o){
 };
 })();
 </script>
+<script>
+/* ===== WHATSAPP MESSAGE TEMPLATES : add / edit / delete ready messages (added - nothing existing is changed) =====
+   Paste this whole block at the very END of Admin.html: just above the last two lines (the closing body tag and the closing html tag) */
+(function(){
+var TPL=null,DEFS=[],CUR='',EDIT=null,BUILT=['expiry','pending','payment','renewal'];
+var TAGS=[['name','Member name'],['id','Member ID'],['mobile','Mobile'],['plan','Plan'],['start','Start date'],['expiry','Expiry date'],['days','Days left'],['expires','expired / expires'],['status','Status'],['total','Total fees'],['payable','Payable'],['paid','Paid'],['pending','Pending'],['gym','Gym name'],['receipt','Receipt no'],['received','Amount received'],['mode','Payment mode'],['date','Payment date'],['balance','Balance after payment']];
+function can(l){return typeof gmCan==='function'?gmCan('members',l):true;}
+function lastPay(id){var ps=DB.payments.filter(function(x){return x.MemberID===id;});return ps[ps.length-1];}
+function vars(m,p){var d;try{d=daysLeft(m);}catch(e){d=NaN;}
+  return {name:m.Name||'',id:m.MemberID||'',mobile:m.Mobile||'',plan:m.Plan||'',start:m.StartDate||'',expiry:m.ExpiryDate||'',days:isNaN(d)?'':d,expires:m.MStatus==='Expired'?'expired':'expires',status:m.MStatus||'',total:money(m.TotalFees),payable:money(m.Payable),paid:money(m.Paid),pending:money(m.Pending),gym:GYM,receipt:p?p.PaymentID:'-',received:p?money(p.Received):'-',mode:p?p.Mode:'-',date:p?p.Date:'-',balance:p?money(p.Balance):'-'};}
+function render(text,m,p){var v=vars(m||{},p);return String(text||'').replace(/\{(\w+)\}/g,function(a,k){return Object.prototype.hasOwnProperty.call(v,k)?v[k]:a;});}
+async function load(force){
+  if(TPL&&!force)return TPL;
+  try{var d=await call('getWaTpl',{},{quiet:1});TPL=d.list||[];DEFS=d.defaults||[];}catch(e){}
+  return TPL;
+}
+/* the 4 original messages: when you edit them here, every existing WhatsApp button (receipt, renew popup, menu) uses your text. Not edited / not loaded = original text. */
+['expiry','pending','payment','renewal'].forEach(function(k){
+  var o=WA[k];
+  WA[k]=function(m,p){
+    var t=TPL&&TPL.find(function(x){return x.id===k;});
+    if(!t||(k==='payment'&&!p))return o(m,p);
+    return render(t.text,m,p);
+  };
+});
+function sendCustom(id,tid){
+  var m=mem(id),t=(TPL||[]).find(function(x){return x.id===tid;});if(!t)return;
+  var num=String(m.WhatsApp||m.Mobile||'').replace(/\D/g,'');if(num.length===10)num=CC+num;
+  var SL=String.fromCharCode(47);
+  window.open('https:'+SL+SL+'wa.me'+SL+num+'?text='+encodeURIComponent(render(t.text,m,lastPay(id))),'_blank');
+}
+function send(id,tid){if(BUILT.indexOf(tid)>=0)return wa(id,tid);sendCustom(id,tid);}
+function drawMenu(id){
+  var m=mem(id),b=(TPL||[]).map(function(t){return '<button class="btn w" onclick="WAT.send(\''+id+'\',\''+esc(t.id)+'\')">'+esc(t.title)+'</button>';}).join('');
+  modal('<h3>WhatsApp \u2013 '+esc(m.Name)+'</h3><div class="grid">'+(b||'<p class="mut">No messages yet. Tap "Manage Messages" to add one.</p>')+'</div><div class="gap end">'+(can('edit')?'<button class="btn k" onclick="WAT.manage(\''+id+'\')">\u270F\uFE0F Manage Messages</button>':'')+'<button class="btn g" onclick="closeM()">Close</button></div>');
+}
+var _menu=window.waMenu;
+window.waMenu=async function(id){
+  CUR=id;
+  if(TPL){drawMenu(id);load(true);return;}
+  await load();
+  if(!TPL)return _menu.apply(this,arguments);
+  drawMenu(id);
+};
+function manage(id){
+  if(id!==undefined)CUR=id;
+  var rows=(TPL||[]).map(function(t,i){
+    return '<div class="li"><span style="min-width:0"><b>'+esc(t.title)+'</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch">'+esc(t.text)+'</small></span><span class="gap" style="flex-wrap:nowrap"><button class="btn sm g" onclick="WAT.edit('+i+')">Edit</button><button class="btn sm r" onclick="WAT.del('+i+')">Delete</button></span></div>';}).join('');
+  modal('<h3>\uD83D\uDCAC WhatsApp Messages</h3><p class="mut" style="margin-top:0">These messages appear on every member\'s WA button.</p>'+(rows||'<p class="mut">No messages yet.</p>')+
+    '<div class="gap end"><button class="btn g" onclick="WAT.back()">Back</button><button class="btn g" onclick="WAT.restore()">Restore defaults</button><button class="btn" onclick="WAT.edit(-1)">+ Add Message</button></div>',true);
+}
+function back(){if(CUR&&mem(CUR).MemberID)drawMenu(CUR);else closeM();}
+function sample(){var m=mem(CUR);if(!m.MemberID)m=DB.members[0]||{};return m;}
+function edit(i){
+  EDIT=i;var t=i>=0?TPL[i]:{title:'',text:''};
+  modal('<h3>'+(i>=0?'Edit':'Add')+' Message</h3><div class="grid"><div class="full"><label>Button name *</label><input id="wat_t" maxlength="60" value="'+esc(t.title)+'" placeholder="e.g. Birthday wish"></div>'+
+    '<div class="full"><label>Message * (max 1000 characters)</label><textarea id="wat_x" rows="6" maxlength="1000" oninput="WAT.pv()" placeholder="Hello {name}, ...">'+esc(t.text)+'</textarea></div></div>'+
+    '<p class="mut" style="margin:10px 0 6px">Tap to insert a field (it is replaced with the real member data):</p><div class="gap" style="gap:6px">'+
+    TAGS.map(function(x){return '<button type="button" class="btn sm g" title="'+esc(x[1])+'" onclick="WAT.ins(\''+x[0]+'\')">{'+x[0]+'}</button>';}).join('')+'</div>'+
+    '<p class="mut" style="margin:12px 0 4px">Preview</p><div class="card" id="wat_pv" style="white-space:pre-wrap;margin:0;background:#f9fafb"></div>'+
+    '<div class="gap end"><button class="btn g" onclick="WAT.manage()">Cancel</button><button class="btn" onclick="WAT.save()">Save</button></div>',true);
+  pv();
+}
+function pv(){var x=document.getElementById('wat_x'),o=document.getElementById('wat_pv');if(x&&o)o.textContent=render(x.value,sample(),lastPay(sample().MemberID));}
+function ins(k){var x=document.getElementById('wat_x');if(!x)return;var s=x.selectionStart==null?x.value.length:x.selectionStart,e=x.selectionEnd==null?s:x.selectionEnd,tag='{'+k+'}';
+  x.value=x.value.slice(0,s)+tag+x.value.slice(e);x.focus();x.selectionStart=x.selectionEnd=s+tag.length;pv();}
+async function put(list,msg){
+  try{var d=await call('saveWaTpl',{list:list});TPL=d.list||[];DEFS=d.defaults||DEFS;}catch(e){return false;}
+  toast(msg);return true;
+}
+async function save(){
+  var t=document.getElementById('wat_t').value.trim(),x=document.getElementById('wat_x').value.trim();
+  if(!t){toast('Button name is required',1);return;}
+  if(!x){toast('Message is required',1);return;}
+  var list=TPL.map(function(a){return {id:a.id,title:a.title,text:a.text};});
+  if(EDIT>=0)list[EDIT]={id:list[EDIT].id,title:t,text:x};else list.push({id:'',title:t,text:x});
+  if(await put(list,'Message saved'))manage();
+}
+function del(i){
+  var t=TPL[i];if(!t)return;
+  ask('Delete the message "'+esc(t.title)+'"?',async function(){
+    var list=TPL.filter(function(a,j){return j!==i;}).map(function(a){return {id:a.id,title:a.title,text:a.text};});
+    await put(list,'Message deleted');manage();
+  });
+}
+function restore(){
+  modal('<h3>Restore default messages</h3><p>The 4 original messages (expiry, pending fees, payment, renewal) will come back with their original text. Your own added messages stay.</p><div class="gap end"><button class="btn g" onclick="WAT.manage()">Cancel</button><button class="btn" onclick="WAT.doRestore()">Restore</button></div>');
+}
+async function doRestore(){
+  var list=DEFS.map(function(d){return {id:d.id,title:d.title,text:d.text};}),ids=DEFS.map(function(d){return d.id;});
+  (TPL||[]).forEach(function(a){if(ids.indexOf(a.id)<0)list.push({id:a.id,title:a.title,text:a.text});});
+  await put(list,'Default messages restored');manage();
+}
+window.WAT={send:send,manage:manage,back:back,edit:edit,pv:pv,ins:ins,save:save,del:del,restore:restore,doRestore:doRestore,load:load};
+/* load the saved messages once after login so every WhatsApp button already uses them */
+var tries=0,iv=setInterval(function(){
+  if(TPL||++tries>90){clearInterval(iv);return;}
+  if(DB&&DB.members&&DB.members.length){clearInterval(iv);load();}
+},1000);
+})();
+</script>
 </body>
 </html>
