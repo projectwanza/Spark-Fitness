@@ -68,6 +68,103 @@ input[readonly]{background:#f3f4f6}.gap input,.gap select{width:auto;min-width:1
 #print{display:none}
 @media print{#app,#modalRoot,#toast,#loader{display:none!important}#print{display:block}}
 @media(max-width:900px){#side{transform:translateX(-100%)}#side.open{transform:none}main{margin-left:0;padding:12px}#burger{display:block}}
+/* ===== Members list: mobile card view (added) ===== */
+@media(max-width:700px){
+.bar:has(+ #mt) .gap{display:grid;grid-template-columns:1fr auto;width:100%}
+.bar:has(+ #mt) #q{grid-column:1/-1;width:100%}
+.bar:has(+ #mt) #sf{width:100%;min-width:0}
+#mt.card{background:none;box-shadow:none;padding:0;overflow:visible}
+#mt table,#mt tbody{display:block}
+#mt thead{display:none}
+#mt tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+#mt td{display:block;padding:0;border:0;white-space:normal;min-width:0;overflow-wrap:anywhere;background:none!important}
+#mt td:nth-child(2){grid-area:1/1/2/3;font-size:15px}
+#mt td:nth-child(5){grid-area:1/3/2/4;justify-self:end}
+#mt td:nth-child(1){grid-area:2/1/3/4;font-size:11px;color:var(--mut)}
+#mt td:nth-child(3),#mt td:nth-child(4),#mt td:nth-child(6){grid-row:3;margin-top:10px;font-weight:600;font-size:13px}
+#mt td:nth-child(3)::before,#mt td:nth-child(4)::before,#mt td:nth-child(6)::before{display:block;font-size:11px;font-weight:500;color:var(--mut)}
+#mt td:nth-child(3)::before{content:"Plan"}
+#mt td:nth-child(4)::before{content:"Expiry"}
+#mt td:nth-child(6)::before{content:"Pending"}
+#mt td:nth-child(7){grid-area:4/1/5/4;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#mt td:nth-child(7) .gap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#mt td:nth-child(7) .btn{padding:9px 0;font-size:12px}
+#mt td[colspan]{grid-area:auto;grid-column:1/-1;text-align:center}
+}
+/* ===== Member action icons (added) ===== */
+.mact{display:flex;gap:2px;flex-wrap:nowrap}
+.ma{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:#64748b;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s}
+.ma svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ma svg.fill{width:17px;height:17px;fill:currentColor;stroke:none}
+.ma.wa{color:#25d366}.ma.del{color:#e5696b}
+@media(hover:hover){.ma:not(:disabled):hover{background:#f1f5f9}}
+.ma:not(:disabled):active{background:#e2e8f0;transform:scale(.92)}
+.ma:focus-visible{outline:2px solid #94a3b8;outline-offset:-4px}
+.ma:disabled{color:#cbd5e1;cursor:not-allowed}
+@media(max-width:700px){
+#mt tbody tr{padding:10px 12px 2px;margin-bottom:8px}
+#mt td:nth-child(2){grid-area:1/1/3/3}
+#mt td:nth-child(1){grid-area:2/3/3/4;justify-self:end;align-self:end}
+#mt td:nth-child(3),#mt td:nth-child(4),#mt td:nth-child(6){margin-top:8px}
+#mt td:nth-child(7){margin-top:6px;padding-top:0;border-top:1px solid #f1f5f9}
+.mact{display:grid;grid-template-columns:repeat(6,44px);justify-content:space-between;gap:0}
+}
+/* ===== Member card: icon colors + 3-column alignment (added) ===== */
+.mact .ma:nth-child(1){color:#2563eb}.mact .ma:nth-child(2){color:#9333ea}
+.ma.pay{color:#ea580c}.ma.call:not(:disabled){color:#0891b2}
+@media(max-width:700px){
+#mt tbody tr{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#mt td:nth-child(3){text-align:left}
+#mt td:nth-child(4){text-align:center;white-space:nowrap}
+#mt td:nth-child(6){text-align:right;white-space:nowrap;overflow-wrap:normal;font-weight:700}
+#mt td:nth-child(6) b{font-weight:700}
+#mt td:nth-child(5){white-space:nowrap}
+#mt td:nth-child(5) .b{font-size:11px;padding:2px 8px}
+.mact{margin:0 -12px}
+}
+/* ===== Leads + Plans: mobile cards (new) ===== */
+.ma.conv{color:#16a34a}
+#pl .ma.ed{color:#9333ea}#pl .ma.del{color:#e5696b}
+@media(max-width:700px){
+.lead-bar .gap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+.lead-bar .gap>*{width:100%!important;min-width:0!important;height:42px}
+.lead-bar #lq,.lead-bar #ltf:last-child{grid-column:1/-1}
+.lead-bar{margin-bottom:10px;gap:8px}
+#lst{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#lst .stat{padding:8px 10px;border-radius:10px;border-left-width:3px}
+#lst .stat div{font-size:18px;margin-top:0}
+#ltb.card,#pl.card{background:none;box-shadow:none;padding:0;overflow:visible}
+#ltb table,#ltb tbody,#pl table,#pl tbody{display:block}
+#ltb thead,#pl thead{display:none}
+#ltb tr,#pl tr{display:grid;column-gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 2px;margin-bottom:8px}
+#ltb tr{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#pl tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ltb td,#pl td{display:block;padding:0;border:0;white-space:normal;min-width:0;overflow-wrap:anywhere;background:none!important}
+#ltb td:nth-child(1){grid-area:1/1/3/3;font-size:15px}
+#ltb td:nth-child(5){grid-area:1/3/2/4;justify-self:end}
+#ltb td:nth-child(4){grid-area:2/3/3/4;justify-self:end;margin-top:4px}
+#ltb td:nth-child(2),#ltb td:nth-child(3),#ltb td:nth-child(6){grid-row:3;margin-top:8px;font-weight:600;font-size:13px}
+#ltb td:nth-child(3){text-align:center}
+#ltb td:nth-child(6){text-align:right}
+#ltb td:nth-child(2)::before,#ltb td:nth-child(3)::before,#ltb td:nth-child(6)::before,#pl td:nth-child(2)::before,#pl td:nth-child(3)::before{display:block;font-size:11px;font-weight:500;color:var(--mut)}
+#ltb td:nth-child(2)::before{content:"Lead Type"}
+#ltb td:nth-child(3)::before{content:"Interest"}
+#ltb td:nth-child(6)::before{content:"Follow-up"}
+#ltb td:nth-child(7){grid-area:4/1/5/4;margin-top:6px;font-size:12px}
+#ltb td:nth-child(7):has(span:empty){display:none}
+#ltb td:nth-child(8){grid-area:5/1/6/4;margin-top:6px;border-top:1px solid #f1f5f9}
+#pl td:nth-child(1){grid-area:1/1;font-size:15px}
+#pl td:nth-child(5){grid-area:1/2;justify-self:end}
+#pl td:nth-child(2),#pl td:nth-child(3){grid-row:2;margin-top:8px;font-weight:600}
+#pl td:nth-child(3){text-align:right}
+#pl td:nth-child(2)::before{content:"Duration"}
+#pl td:nth-child(3)::before{content:"Price"}
+#pl td:nth-child(4){grid-area:3/1/4/3;margin-top:6px;font-size:12px;color:var(--mut)}
+#pl td:nth-child(4):empty{display:none}
+#pl td:nth-child(6){grid-area:4/1/5/3;margin-top:6px;border-top:1px solid #f1f5f9}
+#pl .mact{display:flex;justify-content:flex-end;margin:0 -8px}
+#ltb td[colspan],#pl td[colspan]{grid-area:auto;grid-column:1/-1;text-align:center}
+}
 <style id="gm-settings-css">
 /* ===== Settings / Login / Access-control module (added) ===== */
 body:not(.gm-in) #app{visibility:hidden}
@@ -193,7 +290,31 @@ async function vDash(){
 function vMembers(){$('#view').innerHTML=`<div class="bar"><h2>Members</h2><div class="gap"><input id="q" placeholder="Search name, mobile or ID" oninput="mList()"><select id="sf" onchange="mList()"><option value="">All members</option><option>Active</option><option>Expiring Soon</option><option>Expired</option><option>Inactive</option></select><button class="btn" onclick="memberForm()">+ Add Member</button></div></div><div class="card tw" id="mt"></div>`;mList();}
 function mList(){const q=$('#q').value.toLowerCase(),sf=$('#sf').value;
   const L=DB.members.filter(m=>(m.Name+m.Mobile+m.MemberID).toLowerCase().includes(q)&&(!sf||m.MStatus===sf||(sf==='Active'&&m.MStatus==='Expiring Soon')));
-  $('#mt').innerHTML=tbl([['ID',m=>m.MemberID],['Name',m=>`<b>${esc(m.Name)}</b><small>${esc(m.Mobile)}</small>`],['Plan',m=>esc(m.Plan)],['Expiry',m=>m.ExpiryDate],['Status',m=>bd(m.MStatus)],['Pending',m=>n(m.Pending)>0?`<b style="color:var(--bad)">${money(m.Pending)}</b>`:money(0)],['',m=>`<span class="gap"><button class="btn sm g" onclick="viewMember('${m.MemberID}')">View</button><button class="btn sm g" onclick="memberForm('${m.MemberID}')">Edit</button><button class="btn sm k" onclick="payForm('${m.MemberID}')">Pay</button><button class="btn sm w" onclick="waMenu('${m.MemberID}')">WA</button><button class="btn sm r" onclick="delMember('${m.MemberID}')">Delete</button></span>`]],L);}
+  $('#mt').innerHTML=tbl([['ID',m=>m.MemberID],['Name',m=>`<b>${esc(m.Name)}</b><small>${esc(m.Mobile)}</small>`],['Plan',m=>esc(m.Plan)],['Expiry',m=>m.ExpiryDate],['Status',m=>bd(m.MStatus)],['Pending',m=>n(m.Pending)>0?`<b style="color:var(--bad)">${money(m.Pending)}</b>`:money(0)],['',m=>memberActions(m)]],L);}
+/* ===== Member action icons (added) ===== */
+function phoneOk(v){const d=String(v||'').replace(/\D/g,'');return d.length>=10&&d.length<=15&&!/^(\d)\1+$/.test(d);}
+function telNo(v){const s=String(v||''),d=s.replace(/\D/g,'');return (s.trim().charAt(0)==='+'||d.length>10&&d.charAt(0)!=='0'?'+':'')+d;}
+function memberActions(m){
+  const id=m.MemberID,who=esc(m.Name).replace(/"/g,'&quot;');
+  const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  const I={
+    view:svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'),
+    edit:svg('<path d="M17 3a2.85 2.85 0 0 1 4 4L7.500 20.500 2 22l1.500-5.500Z"/><path d="m15 5 4 4"/>'),
+    pay:svg('<path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v3h-3a2 2 0 0 0 0 4h3v3a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M21 12v4"/>'),
+    call:svg('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.920Z"/>'),
+    wa:'<svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.030 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.450-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.480-8.413Z"/></svg>',
+    del:svg('<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>')};
+  const btn=(c,label,icon,click)=>`<button type="button" class="ma ${c}" title="${label}" aria-label="${label} – ${who}" ${click?`onclick="${click}"`:'disabled'}>${icon}</button>`;
+  const callOk=phoneOk(m.Mobile),waOk=phoneOk(m.WhatsApp||m.Mobile);
+  return `<span class="mact">`
+    +btn('','View',I.view,`viewMember('${id}')`)
+    +btn('','Edit',I.edit,`memberForm('${id}')`)
+    +btn('pay','Pay',I.pay,`payForm('${id}')`)
+    +(callOk?`<a class="ma call" href="tel:${telNo(m.Mobile)}" target="_top" title="Call" aria-label="Call – ${who}">${I.call}</a>`:btn('call','No valid mobile number',I.call,''))
+    +btn('wa',waOk?'WhatsApp':'No valid WhatsApp number',I.wa,waOk?`waMenu('${id}')`:'')
+    +btn('del','Delete',I.del,`delMember('${id}')`)
+    +`</span>`;
+}
 function mFields(isNew,m){const pn=DB.plans.filter(p=>p.Status!=='Inactive').map(p=>p.Name);if(m.Plan&&!pn.includes(m.Plan))pn.push(m.Plan);
   const F=[{k:'Name',l:'Full Name',r:1},{k:'Mobile',l:'Mobile Number',t:'tel',r:1},{k:'WhatsApp',l:'WhatsApp Number',t:'tel'},{k:'Email',l:'Email Address',t:'email'},{k:'Gender',l:'Gender',t:'select',o:['Male','Female','Other']},{k:'DOB',l:'Date of Birth',t:'date'},{k:'JoinDate',l:'Joining Date',t:'date'},{k:'Status',l:'Status',t:'select',o:['Active','Inactive']},{k:'Plan',l:'Membership Plan',t:'select',o:pn,h:1},{k:'StartDate',l:'Membership Start Date',t:'date',h:1,r:1},{k:'ExpiryDate',l:'Membership Expiry Date',t:'date',r:1},{k:'TotalFees',l:'Total Membership Fees',t:'number',h:1},{k:'Discount',l:'Discount',t:'number',h:1},{k:'Final',l:'Final Payable',ro:1}];
   F.push({k:'Paid',l:'Amount Paid Now',t:'number',h:1},{k:'Mode',l:'Payment Mode',t:'select',o:MODES},{k:'Reference',l:'Transaction Reference'});
@@ -225,7 +346,17 @@ function printMember(id){const m=mem(id),a=PROF.id===id?PROF.att:[],rows=[['Memb
   doPrint(`<div style="font-family:Arial;max-width:700px;margin:auto"><h2 style="text-align:center">${GYM} – Member Details</h2>${PROF.ph&&PROF.id===id?`<img src="${PROF.ph}" style="width:90px;height:90px;object-fit:cover;float:right">`:''}<table style="width:100%;border-collapse:collapse">${rows.map(r=>`<tr><td style="padding:5px;border-bottom:1px solid #ddd;color:#555;width:35%">${r[0]}</td><td style="padding:5px;border-bottom:1px solid #ddd"><b>${esc(r[1]||'-')}</b></td></tr>`).join('')}</table><h3>Payments</h3><table style="width:100%;border-collapse:collapse;font-size:13px">${DB.payments.filter(p=>p.MemberID===id).map(p=>`<tr><td>${p.PaymentID}</td><td>${p.Date}</td><td>${money(p.Received)}</td><td>${p.Mode}</td><td>${money(p.Balance)}</td></tr>`).join('')}</table></div>`);}
 
 /* ===== plans ===== */
-function vPlans(){$('#view').innerHTML=`<div class="bar"><h2>Membership Plans</h2><button class="btn" onclick="planForm()">+ Add Plan</button></div><div class="card tw">${tbl([['Plan',p=>`<b>${esc(p.Name)}</b>`],['Duration',p=>p.Duration+' '+p.Unit],['Price',p=>money(p.Price)],['Description',p=>esc(p.Description)],['Status',p=>bd(p.Status)],['',p=>`<span class="gap"><button class="btn sm g" onclick="planForm('${p.PlanID}')">Edit</button><button class="btn sm r" onclick="delPlan('${p.PlanID}')">Delete</button></span>`]],DB.plans)}</div>`;}
+/* ===== icons for Plans + Leads actions (same style as Members) ===== */
+const ico=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ICO={
+  view:ico('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'),
+  edit:ico('<path d="M17 3a2.85 2.85 0 0 1 4 4L7.500 20.500 2 22l1.500-5.500Z"/><path d="m15 5 4 4"/>'),
+  call:ico('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.920Z"/>'),
+  conv:ico('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'),
+  del:ico('<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>')};
+const actBtn=(cls,label,icon,click)=>`<button type="button" class="ma ${cls}" title="${label}" aria-label="${label}" ${click?`onclick="${click}"`:'disabled'}>${icon}</button>`;
+function planActions(p){return `<span class="mact">${actBtn('ed','Edit',ICO.edit,`planForm('${p.PlanID}')`)}${actBtn('del','Delete',ICO.del,`delPlan('${p.PlanID}')`)}</span>`;}
+function vPlans(){$('#view').innerHTML=`<div class="bar"><h2>Membership Plans</h2><button class="btn" onclick="planForm()">+ Add Plan</button></div><div class="card tw" id="pl">${tbl([['Plan',p=>`<b>${esc(p.Name)}</b>`],['Duration',p=>p.Duration+' '+p.Unit],['Price',p=>money(p.Price)],['Description',p=>esc(p.Description)],['Status',p=>bd(p.Status)],['',p=>planActions(p)]],DB.plans)}</div>`;}
 function planForm(id){const p=id?DB.plans.find(x=>x.PlanID===id):{Duration:1,Unit:'Months',Price:0,Status:'Active'};MF=[{k:'Name',l:'Plan Name',r:1},{k:'Duration',l:'Duration',t:'number',r:1},{k:'Unit',l:'Unit',t:'select',o:['Days','Months']},{k:'Price',l:'Plan Price',t:'number'},{k:'Status',l:'Status',t:'select',o:['Active','Inactive']},{k:'Description',l:'Description',t:'textarea',full:1}];
   modal(`<h3>${id?'Edit':'Add'} Plan</h3><div class="grid">${MF.map(f=>fld(f,p)).join('')}</div><div class="gap end"><button class="btn g" onclick="closeM()">Cancel</button><button class="btn" onclick="savePlan('${id||''}')">Save</button></div>`);}
 async function savePlan(id){const o=val(MF);if(!o)return;if(id)o.PlanID=id;await call('savePlan',{plan:o});closeM();V[page]();toast('Plan saved');}
@@ -689,12 +820,12 @@ function draw(){
   due=L.filter(function(l){return isOpen(l)&&l.FollowUpDate&&l.FollowUpDate<=td;}).length,
   rate=L.length?Math.round(conv/L.length*100):0;
   var S=[['Total Leads',L.length,''],['Open Leads',open,'warn'],['Hot Leads',hot,'bad'],['Converted',conv,'ok'],['Conversion Rate',rate+'%','ok'],['Follow-up Due',due,'bad']];
-  $('#view').innerHTML='<div class="bar"><h2>Leads</h2><div class="gap"><input id="lq" placeholder="Search name, mobile or ID" oninput="XL.list()">'+
+  $('#view').innerHTML='<div class="bar lead-bar"><h2>Leads</h2><div class="gap"><input id="lq" placeholder="Search name, mobile or ID" oninput="XL.list()">'+
   '<select id="lsf" onchange="XL.list()"><option value="">All status</option><option value="Open">Open (not converted)</option>'+LS.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select>'+
   '<select id="lpf" onchange="XL.list()"><option value="">All potential</option>'+LP.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select>'+
   '<select id="ltf" onchange="XL.list()"><option value="">All types</option>'+LT.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select>'+
   (ed()?'<button class="btn" onclick="XL.form()">+ Add Lead</button>':'')+'</div></div>'+
-  '<div class="stats">'+S.map(function(s){return '<div class="stat '+s[2]+'"><small>'+s[0]+'</small><div>'+s[1]+'</div></div>';}).join('')+'</div>'+
+  '<div class="stats" id="lst">'+S.map(function(s){return '<div class="stat '+s[2]+'"><small>'+s[0]+'</small><div>'+s[1]+'</div></div>';}).join('')+'</div>'+
   '<div class="card tw" id="ltb"></div>';
   Object.keys(keep).forEach(function(i){var e=document.getElementById(i);if(e)e.value=keep[i];});
   list();
@@ -712,12 +843,21 @@ function list(){
     ['Status',function(l){return bg(l.Status,SC);}],
     ['Follow-up',function(l){var d=l.FollowUpDate||'-',late=isOpen(l)&&l.FollowUpDate&&l.FollowUpDate<=td;return late?'<b style="color:var(--bad)">'+d+'</b>':d;}],
     ['Last Remark',function(l){var r=String(l.LastRemark||'');return '<span class="mut">'+esc(r.length>40?r.slice(0,40)+'...':r)+'</span>';}],
-    ['',function(l){var i=l.LeadID;return '<span class="gap"><button class="btn sm g" onclick="XL.view(\''+i+'\')">View</button>'+
-      (ed()?'<button class="btn sm g" onclick="XL.form(\''+i+'\')">Edit</button>':'')+
-      '<button class="btn sm w" onclick="XL.wa(\''+i+'\')">WA</button>'+
-      (ed()&&l.Status!=='Converted'?'<button class="btn sm k" onclick="XL.conv(\''+i+'\')">Convert</button>':'')+
-      (ed()?'<button class="btn sm r" onclick="XL.del(\''+i+'\')">Delete</button>':'')+'</span>';}]
+    ['',function(l){return leadActions(l,ed());}]
   ],L);
+}
+function leadActions(l,canEdit){
+  var i=l.LeadID,num=l.WhatsApp||l.Mobile;
+  /* reuses the exact WhatsApp icon from the Members section */
+  var waIco=(memberActions({MemberID:'',Name:'',Mobile:'9876543210'}).match(/<svg class="fill"[\s\S]*?<\/svg>/)||[''])[0];
+  return '<span class="mact">'
+    +actBtn('','View',ICO.view,"XL.view('"+i+"')")
+    +(canEdit?actBtn('','Edit',ICO.edit,"XL.form('"+i+"')"):'')
+    +(phoneOk(l.Mobile)?'<a class="ma call" href="tel:'+telNo(l.Mobile)+'" target="_top" title="Call" aria-label="Call">'+ICO.call+'</a>':actBtn('call','No valid mobile number',ICO.call,''))
+    +actBtn('wa','WhatsApp',waIco,phoneOk(num)?"XL.wa('"+i+"')":'')
+    +(canEdit&&l.Status!=='Converted'?actBtn('conv','Convert to Member',ICO.conv,"XL.conv('"+i+"')"):'')
+    +(canEdit?actBtn('del','Delete',ICO.del,"XL.del('"+i+"')"):'')
+    +'</span>';
 }
 function form(id){
   var l=id?Object.assign({},byId(id)):{LeadType:'Walk-in',Potential:'Warm',Status:'New',Gender:'Male'};
@@ -2551,6 +2691,248 @@ var tries=0,iv=setInterval(function(){
   if(TPL||++tries>90){clearInterval(iv);return;}
   if(DB&&DB.members&&DB.members.length){clearInterval(iv);load();}
 },1000);
+})();
+</script>
+<script>
+/* ===== DUPLICATE ENTRY PROTECTION (added - nothing existing is changed) =====
+   Paste this whole block at the very END of Admin.html: just above the last two lines (the closing body tag and the closing html tag),
+   AFTER every other block (it must be the LAST script). */
+(function(){
+var W=/^(addPayment|renew|saveMember|savePlan|saveExpense|saveLead|addLeadRemark|convertLead|tkNew|docUpload|editPayment|editBill|saveBillFull|deletePayment|deleteBill|deleteMember|deleteExpense|deletePlan|changeMemberId)$/;
+var INF={},RID={},N=0,_cd=window.call;
+function key(a,p){var q=Object.assign({},p||{});delete q._t;delete q._rid;delete q._have;try{return a+'|'+JSON.stringify(q);}catch(e){return null;}}
+function newRid(){N++;return 'r'+Date.now().toString(36)+N+Math.random().toString(36).slice(2,8);}
+window.call=function(a,p,o){
+  if(!W.test(a))return _cd.apply(this,arguments);
+  var k=key(a,p);if(!k)return _cd.apply(this,arguments);
+  /* 1) the very same save is still running (double tap) -> do NOT send a second one */
+  if(INF[k]){toast('Already saving - please wait, do not press again');return new Promise(function(){});}
+  /* 2) no internet -> say so at once instead of a stuck spinner; nothing is sent */
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){var msg='No internet connection. Nothing was saved - reconnect and press Save again.';toast(msg,1);return Promise.reject(new Error(msg));}
+  /* 3) same request id is reused until it succeeds: a retry after a slow/lost response is recognised by the server and is not saved twice */
+  var rid=RID[k]||(RID[k]=newRid()),slow=setTimeout(function(){toast('Slow connection - still saving. Please wait, do not press Save again',0);},12000);
+  var pr=_cd.call(this,a,Object.assign({},p||{},{_rid:rid}),o);
+  INF[k]=pr;
+  pr.then(function(){clearTimeout(slow);delete INF[k];delete RID[k];},function(){clearTimeout(slow);delete INF[k];});
+  return pr;
+};
+})();
+</script>
+<script>
+/* ===== SMOOTH SAVING v2 : instant button feedback, auto retry, Retry card, light responses (added - nothing existing is changed) =====
+   Paste this whole block at the very END of Admin.html, just above the closing body tag.
+   It must be the LAST script (after the Duplicate-protection block). */
+(function(){
+var W=/^(addPayment|renew|saveMember|savePlan|saveExpense|saveLead|addLeadRemark|convertLead|tkNew|docUpload|editPayment|editBill|saveBillFull|deletePayment|deleteBill|deleteMember|deleteExpense|deletePlan|changeMemberId|mark|checkIn|checkOut|saveUser|deleteUser|saveSettings|saveSocial|saveWaTpl)$/;
+var BAD=/Session expired|Access denied|permission|Duplicate blocked|disabled|required|invalid|select |enter |must |cannot|can't|already|not found|exceed|too long|is taken|unknown action/i;
+var NET=/network|failed to fetch|connection|timed? ?out|unavailable|temporar|try again|server error|internal error|50[234]|lock|too many|quota|service invoked|No internet/i;
+var _p=window.call,BTN=null,BTNT=0,PEND=0,FAIL=null,TM=[],PERFLOG=[],HH={},HS={},COLS=['members','plans','payments','expenses','history'];
+/* only ONE slow-connection message (the top pill). The older duplicate toast at the bottom is silenced. */
+var _toast=window.toast;window.toast=function(m,e){if(typeof m==='string'&&m.indexOf('Slow connection - still saving')===0)return;return _toast.apply(this,arguments);};
+function $$(s){return document.querySelector(s);}
+function esc2(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* ---------- styles + elements ---------- */
+var st=document.createElement('style');
+st.textContent='#spdBar{position:fixed;left:0;right:0;top:0;height:3px;z-index:95;display:none;overflow:hidden;background:#0000}#spdBar:after{content:"";position:absolute;top:0;bottom:0;width:40%;background:var(--acc,#f97316);animation:spdb 1s ease-in-out infinite}@keyframes spdb{0%{left:-40%}100%{left:100%}}'+
+'#spdNote{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:96;background:#111827;color:#fff;padding:7px 14px;border-radius:20px;font-size:13px;display:none;box-shadow:0 4px 14px #0004;max-width:92vw;text-align:center}'+
+'#spdOff{position:fixed;left:0;right:0;top:0;z-index:97;background:#b91c1c;color:#fff;text-align:center;padding:7px 10px;font-size:13px;display:none}'+
+'#spdFail{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:98;width:min(520px,94vw);background:#fff;border:2px solid #dc2626;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0004;display:none}'+
+'#spdFail b{color:#b91c1c}#spdFail small{display:block;color:#6b7280;margin:4px 0 10px}#spdFail .r{display:flex;gap:8px;justify-content:flex-end}#spdFail.pulse{animation:spdp .6s 2}@keyframes spdp{50%{transform:translateX(-50%) scale(1.04)}}'+
+'button.spd-busy{opacity:.8;cursor:progress}';
+document.head.appendChild(st);
+var bar=document.createElement('div');bar.id='spdBar';
+var note=document.createElement('div');note.id='spdNote';
+var off=document.createElement('div');off.id='spdOff';off.textContent='\u26A0 No internet connection \u2013 entries cannot be saved until you are back online.';
+var fail=document.createElement('div');fail.id='spdFail';
+document.body.appendChild(bar);document.body.appendChild(note);document.body.appendChild(off);document.body.appendChild(fail);
+/* ---------- helpers ---------- */
+function say(t){note.textContent=t;note.style.display='block';}
+function unsay(){note.style.display='none';}
+function clearTimers(){TM.forEach(clearTimeout);TM=[];}
+function busy(btn,on){
+  if(!btn||!document.body.contains(btn))return;
+    if(on){if(!btn._spdH){btn._spdH=btn.innerHTML;btn._spdD=btn.disabled;}btn.innerHTML='\u23F3 Saving\u2026';btn.disabled=true;btn.classList.add('spd-busy');}
+  else{if(btn._spdH!==undefined){btn.innerHTML=btn._spdH;btn.disabled=!!btn._spdD;delete btn._spdH;}btn.classList.remove('spd-busy');}
+}
+function hideFail(){FAIL=null;fail.style.display='none';fail.className='';}
+function showFail(a,p,o,btn,e){
+  FAIL={a:a,p:p,o:o,btn:btn};
+  fail.innerHTML='<b>\u26A0 Not saved</b><div>'+esc2(e&&e.message||'Something went wrong')+'</div><small>Your data is still on the screen. Retrying is safe \u2013 it will not create a duplicate entry.</small><div class="r"><button class="btn g" id="spdX">Dismiss</button><button class="btn" id="spdR">\uD83D\uDD01 Retry</button></div>';
+  fail.style.display='block';
+  $$('#spdX').onclick=hideFail;$$('#spdR').onclick=retryNow;
+}
+function retryNow(){
+  var f=FAIL;if(!f)return;hideFail();
+  if(f.btn&&document.body.contains(f.btn)){f.btn.click();return;}   /* form still open: run the very same Save again */
+  window.call(f.a,f.p,f.o).then(function(){toast('Saved');try{closeM();}catch(x){}try{if(typeof V!=='undefined'&&V[page])V[page]();}catch(x){}},function(){});
+}
+/* light responses: the server sends only the lists that changed; the unchanged ones are restored from the last full copy */
+async function merge(self,r){
+  if(!r||typeof r!=='object'||!r._h)return r;
+  var miss=[];
+  COLS.forEach(function(c){
+    if(r[c]!==undefined){HH[c]=r._h[c];try{HS[c]=JSON.stringify(r[c]);}catch(e){delete HH[c];delete HS[c];}}
+    else if(r._same&&r._same.indexOf(c)>=0){if(HS[c]!==undefined)r[c]=JSON.parse(HS[c]);else miss.push(c);}
+  });
+  if(miss.length){var d=await _p.call(self,'bootstrap',{},{quiet:1});miss.forEach(function(c){r[c]=d[c];delete HH[c];delete HS[c];});}
+  delete r._h;delete r._same;
+  if(r.members&&typeof DB!=='undefined')DB=r;
+  return r;
+}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function netErr(e){var m=(e&&e.message)||String(e);return navigator.onLine===false?false:(NET.test(m)&&!BAD.test(m));}
+function retryable(e){var m=(e&&e.message)||String(e);return !BAD.test(m)||NET.test(m)||navigator.onLine===false;}
+/* ---------- remember which button the user pressed ---------- */
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button'):null;if(b){BTN=b;BTNT=Date.now();}},true);
+/* ---------- the smooth save ---------- */
+async function run(self,a,p,o,btn){
+  PEND++;busy(btn,true);bar.style.display='block';
+  var o2=Object.assign({},o||{},{quiet:1}),tries=0,t0=Date.now();
+  TM.push(setTimeout(function(){say('\u23F3 Saving\u2026');},700));
+  TM.push(setTimeout(function(){say('Slow connection \u2013 still saving. Please wait, do not press Save again.');},8000));
+  try{
+    for(;;){
+      try{
+        var r=await _p.call(self,a,Object.assign({},p||{},{_have:Object.assign({},HH)}),o2);
+        r=await merge(self,r);
+        hideFail();PERFLOG.unshift({a:a,ms:Date.now()-t0,tries:tries});PERFLOG.length=Math.min(PERFLOG.length,40);
+        return r;
+      }catch(e){
+        if(tries<2&&netErr(e)){
+          tries++;var last=$$('#toast div:last-child');if(last)last.remove();   /* hide the intermediate error toast */
+          say('Connection problem \u2013 retrying automatically ('+tries+'/2)\u2026');
+          await sleep(tries===1?1500:4000);continue;
+        }
+        if(retryable(e))showFail(a,p,o,btn,e);
+        throw e;
+      }
+    }
+  }finally{
+    PEND--;clearTimers();unsay();busy(btn,false);if(!PEND)bar.style.display='none';
+  }
+}
+window.call=function(a,p,o){
+  if(!W.test(a))return _p.apply(this,arguments);
+  var btn=(Date.now()-BTNT<20000&&BTN&&document.body.contains(BTN))?BTN:null;
+  return run(this,a,p,o,btn);
+};
+/* ---------- online / offline + leaving the page ---------- */
+function net(){off.style.display=(navigator.onLine===false)?'block':'none';}
+window.addEventListener('offline',net);
+window.addEventListener('online',function(){net();toast('Back online');if(FAIL){fail.className='pulse';}});
+window.addEventListener('beforeunload',function(e){if(PEND>0||FAIL){e.preventDefault();e.returnValue='';return '';}});
+net();
+/* ---------- speed report (open browser console and type PERF.show()) ---------- */
+window.PERF={local:function(){console.table(PERFLOG);return PERFLOG;},show:function(){return _p.call(window,'perfReport',{},{quiet:1}).then(function(d){console.table(d.slow);console.log(d.note);return d;});}};
+})();
+</script>
+<script>
+/* ===== ONLINE COLLECTIONS (added - nothing existing is changed) =====
+   READ-ONLY view for the gym owner (Super Admin). Data = this gym's own online payments only.
+   Paste this whole block just above the closing body tag of Admin.html */
+(function(){
+var D=null,TAB='pay';
+function E(s){return esc(s);}
+function g(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+function r2(v){return Math.round((Number(v)||0)*100)/100;}
+function inr(v){return '\u20B9'+(Number(v)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function q(s){s=(typeof s==='string')?s:(s==null?'':s);if(typeof s==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+String(s).replace(/"/g,'""')+'"';}
+function sub(s){return '<small style="display:block">'+E(s)+'</small>';}
+ 
+V.online=async function(){
+  $('#view').innerHTML='<div class="card">Loading online collections...</div>';
+  try{D=await window.call('olGet',{});}catch(e){$('#view').innerHTML='<div class="card">Could not load online collections.</div>';return;}
+  if(page!=='online')return;
+  shell();
+};
+function shell(){
+  var c=D.cards,S=[
+    ['Total Online Payments Received',inr(c.received),'ok',''],
+    ['Gateway + Platform Charges',inr(c.charges),'bad','Gateway '+inr(c.gateway)+' + Platform '+inr(c.platform)],
+    ['Net Receivable Amount',inr(c.net),'',c.refunds>0?'After adjusting refunds of '+inr(c.refunds):''],
+    ['Amount Settled',inr(c.settled),'ok',''],
+    ['Pending Settlement',inr(c.pending),c.pending>0?'warn':'',c.processing>0?inr(c.processing)+' of this is still inside the settlement window':'']];
+  $('#view').innerHTML=(D.live?'':'<div class="card" style="border-left:4px solid #f59e0b">Online payments are in <b>TEST mode</b>. Test payments are never settled, so they are not counted here.</div>')+
+  '<div class="stats">'+S.map(function(x){return '<div class="stat '+x[2]+'"><small>'+x[0]+'</small><div>'+x[1]+'</div>'+(x[3]?'<small style="display:block">'+E(x[3])+'</small>':'')+'</div>';}).join('')+'</div>'+
+  '<div class="gm-tabs"><button id="olT_pay" onclick="XOL.tab(\'pay\')">Member-wise Payment History</button><button id="olT_set" onclick="XOL.tab(\'set\')">Settlement History</button></div>'+
+  '<div class="bar"><h2 id="olH"></h2><div class="gap">'+
+  '<input id="olQ" placeholder="Search member, receipt, UTR" oninput="XOL.fl()">'+
+  '<div><label>From date</label><input type="date" id="olF" onchange="XOL.fl()"></div>'+
+  '<div><label>To date</label><input type="date" id="olT" onchange="XOL.fl()"></div>'+
+  '<button class="btn g" onclick="XOL.clr()">Clear</button><button class="btn g" onclick="XOL.ref()">\u21BB Refresh</button>'+
+  '<button class="btn" onclick="XOL.csv()">\u2B07 Settlement Statement (CSV)</button><button class="btn" onclick="XOL.prn()">\uD83D\uDDA8 Print / PDF</button></div></div>'+
+  '<div class="card tw" id="olTb"></div>';
+  tab(TAB);
+}
+function tab(t){TAB=t;['pay','set'].forEach(function(x){var b=document.getElementById('olT_'+x);if(b)b.className=x===t?'on':'';});var h=document.getElementById('olH');if(h)h.textContent=t==='pay'?'Member-wise Payment History':'Settlement History';draw();}
+function flt(){
+  var a=g('olF'),b=g('olT'),k=g('olQ').toLowerCase();
+  return {
+    tx:D.txns.filter(function(x){return (!a||x.date>=a)&&(!b||x.date<=b)&&(!k||(x.memberId+' '+x.name+' '+x.receipt+' '+x.paymentId).toLowerCase().indexOf(k)>=0);}),
+    st:D.settlements.filter(function(x){return (!a||x.date>=a)&&(!b||x.date<=b)&&(!k||(x.id+' '+x.utr).toLowerCase().indexOf(k)>=0);})
+  };
+}
+function sums(F){
+  var o={n:F.tx.length,received:0,gateway:0,platform:0,net:0,settled:0,ns:F.st.length};
+  F.tx.forEach(function(x){o.received+=x.total;o.gateway+=x.gateway;o.platform+=x.platform;o.net+=x.net;});
+  F.st.forEach(function(x){o.settled+=x.amount;});
+  Object.keys(o).forEach(function(k){o[k]=r2(o[k]);});return o;
+}
+function draw(){
+  var e=document.getElementById('olTb');if(!e)return;
+  var F=flt(),S=sums(F);
+  if(TAB==='pay'){
+    e.innerHTML=tbl([
+      ['Date',function(x){return E(x.date)+sub(x.time);}],
+      ['Member',function(x){return '<b>'+E(x.name)+'</b>'+sub(x.memberId);}],
+      ['Receipt No',function(x){return E(x.receipt||'-');}],
+      ['Mode',function(x){return E(x.method||'-');}],
+      ['Paid by Member',function(x){return inr(x.total);}],
+      ['Gateway Charges',function(x){return inr(x.gateway);}],
+      ['Platform Charges',function(x){return inr(x.platform);}],
+      ['Net Receivable',function(x){return '<b>'+inr(x.net)+'</b>'+(x.refunded>0?sub('Refunded '+inr(x.refunded)):'');}],
+      ['Status',function(x){return E(x.status);}]
+    ],F.tx)+'<div class="mut" style="padding:10px 4px">'+S.n+' payments \u2022 Paid by members '+inr(S.received)+' \u2022 Charges '+inr(S.gateway+S.platform)+' \u2022 Net receivable '+inr(S.net)+'</div>';
+  }else{
+    e.innerHTML=tbl([
+      ['Settlement ID',function(x){return E(x.id);}],
+      ['Settlement Date',function(x){return E(x.date);}],
+      ['Amount Settled',function(x){return '<b>'+inr(x.amount)+'</b>';}],
+      ['UTR / Bank Reference',function(x){return E(x.utr||'-');}]
+    ],F.st)+'<div class="mut" style="padding:10px 4px">'+S.ns+' settlements \u2022 Total settled '+inr(S.settled)+'</div>';
+  }
+}
+/* ---------- settlement statement (built in the browser from the data already loaded) ---------- */
+function stmtInfo(){var F=flt();return {F:F,S:sums(F),a:g('olF'),b:g('olT'),gen:new Date().toLocaleString('en-IN')};}
+function period(i){return (i.a||'Beginning')+' to '+(i.b||'Today');}
+function csv(){
+  var i=stmtInfo(),R=[];
+  R.push(['Settlement Statement']);R.push(['Gym',D.gym]);R.push(['Period',period(i)]);R.push(['Generated',i.gen]);R.push([]);
+  R.push(['SUMMARY']);
+  R.push(['Total Online Payments Received',i.S.received]);R.push(['Payment Gateway Charges',i.S.gateway]);R.push(['Platform Charges',i.S.platform]);
+  R.push(['Net Receivable Amount',i.S.net]);R.push(['Amount Settled (in period)',i.S.settled]);R.push(['Pending Settlement (as of today)',D.cards.pending]);R.push([]);
+  R.push(['SETTLEMENTS']);R.push(['Settlement ID','Date','Amount','UTR / Bank Reference']);
+  i.F.st.forEach(function(x){R.push([x.id,x.date,x.amount,x.utr]);});R.push([]);
+  R.push(['MEMBER-WISE PAYMENTS']);R.push(['Date','Member ID','Member Name','Receipt No','Mode','Paid by Member','Gateway Charges','Platform Charges','Refunded','Net Receivable','Status']);
+  i.F.tx.forEach(function(x){R.push([x.date,x.memberId,x.name,x.receipt,x.method,x.total,x.gateway,x.platform,x.refunded,x.net,x.status]);});
+  var s=R.map(function(r){return r.map(q).join(',');}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv'}));
+  a.download='Settlement-Statement-'+String(D.gym).replace(/[^A-Za-z0-9]+/g,'-')+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+function prn(){
+  var i=stmtInfo(),th='style="text-align:left;border-bottom:1px solid #999;padding:4px 6px"',td='style="border-bottom:1px solid #ddd;padding:4px 6px"';
+  var h='<div style="font:13px Arial,sans-serif;color:#111;padding:20px"><h2 style="margin:0">'+E(D.gym)+'</h2><h3 style="margin:4px 0 2px">Online Collections \u2013 Settlement Statement</h3><div>Period: '+E(period(i))+' &nbsp;|&nbsp; Generated: '+E(i.gen)+'</div>'+
+  '<table style="margin:14px 0;border-collapse:collapse">'+[['Total Online Payments Received',i.S.received],['Payment Gateway Charges',i.S.gateway],['Platform Charges',i.S.platform],['Net Receivable Amount',i.S.net],['Amount Settled (in period)',i.S.settled],['Pending Settlement (as of today)',D.cards.pending]].map(function(r){return '<tr><td '+td+'>'+r[0]+'</td><td '+td+' align="right"><b>'+inr(r[1])+'</b></td></tr>';}).join('')+'</table>'+
+  '<h4 style="margin:12px 0 4px">Settlements</h4><table style="width:100%;border-collapse:collapse"><tr><th '+th+'>ID</th><th '+th+'>Date</th><th '+th+'>Amount</th><th '+th+'>UTR / Bank Reference</th></tr>'+
+  (i.F.st.map(function(x){return '<tr><td '+td+'>'+E(x.id)+'</td><td '+td+'>'+E(x.date)+'</td><td '+td+'>'+inr(x.amount)+'</td><td '+td+'>'+E(x.utr||'-')+'</td></tr>';}).join('')||'<tr><td '+td+' colspan="4">No settlements in this period</td></tr>')+'</table>'+
+  '<h4 style="margin:14px 0 4px">Member-wise Payments</h4><table style="width:100%;border-collapse:collapse"><tr><th '+th+'>Date</th><th '+th+'>Member</th><th '+th+'>Receipt</th><th '+th+'>Paid</th><th '+th+'>Gateway</th><th '+th+'>Platform</th><th '+th+'>Net</th></tr>'+
+  (i.F.tx.map(function(x){return '<tr><td '+td+'>'+E(x.date)+'</td><td '+td+'>'+E(x.name)+' ('+E(x.memberId)+')</td><td '+td+'>'+E(x.receipt||'-')+'</td><td '+td+'>'+inr(x.total)+'</td><td '+td+'>'+inr(x.gateway)+'</td><td '+td+'>'+inr(x.platform)+'</td><td '+td+'>'+inr(x.net)+'</td></tr>';}).join('')||'<tr><td '+td+' colspan="7">No payments in this period</td></tr>')+'</table></div>';
+  doPrint(h);
+}
+window.XOL={tab:tab,fl:draw,clr:function(){['olQ','olF','olT'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});draw();},ref:function(){V.online();},csv:csv,prn:prn};
+ 
+/* sidebar menu item (visible to the Super Admin only: module "online" is not in MODULES) */
+NAV.push(['online','Online Collections','\uD83D\uDCB3']);
 })();
 </script>
 </body>
